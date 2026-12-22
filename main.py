@@ -1,4 +1,5 @@
 import json
+from datetime import datetime
 from pypdf import PdfReader
 from dotenv import load_dotenv
 import os
@@ -36,5 +37,21 @@ response = client.interactions.create(model="gemini-3.1-flash-lite", input=promp
 
 items = json.loads(response.output_text)
 
+def is_valid_date(date_string):
+    try:
+        datetime.strptime(date_string, "%Y-%m-%d")
+        return True
+    except ValueError:
+        return False
+
+confirmed = []
+needs_date = []
+
 for value in items:
-    print(value["title"], value["date"])
+    if(is_valid_date(value["date"])):
+        confirmed.append(value)
+    else:
+        needs_date.append(value)
+
+print(len(confirmed))
+print(len(needs_date))
