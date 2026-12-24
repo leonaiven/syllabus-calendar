@@ -29,7 +29,7 @@ text = extract_text("mth108.pdf")
 prompt = """Gather all important dates. This includes exam dates and due dates for assignments and homework.
 Ignore any repeating items, different items with same due dates are fine.
 Use the given year in the outline.
-Format it into a JSON list which each item has a "title", "date" and "time", date as YYYY-MM-DD and time using the 24 hour clock. Use each title AS GIVEN. Never guess a date, so if it's not a full date just use "TBA"
+Format it into a JSON list which each item has a "title", "date" and "time", date as YYYY-MM-DD and time using the 24 hour clock. Use each title AS GIVEN. Never guess a date, so if it's not a full date just use "TBA" also include "end_time" same format as time but if it's not given just put "none"
 For items that do not have finalized dates or times, just have a placeholder "TBA" instead
 return only the JSON nothing else """
 
@@ -54,6 +54,15 @@ for value in items:
     else:
         needs_date.append(value)
 
+
+def get_end(item):
+    if(item["end_time"] == "none"):
+        return get_start(item)
+    else:
+        result = item["date"] + " " + item["end_time"]
+        result = datetime.strptime(result, "%Y-%m-%d %H:%M")
+        return result
+
 def get_start(item):
     result = item["date"] + " " + item["time"]
     result = datetime.strptime(result, "%Y-%m-%d %H:%M")
@@ -65,6 +74,7 @@ for item in confirmed:
     event = Event.new()
     event.add("summary", item["title"])
     event.add("dtstart", get_start(item))
+    event.add("dtend", get_end(item))
     cal.add_component(event)
 
 with open("calendar.ics", "wb") as f:
