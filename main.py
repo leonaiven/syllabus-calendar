@@ -72,9 +72,16 @@ cal = Calendar.new()
 
 for item in confirmed:
     event = Event.new()
-    event.add("summary", item["title"])
-    event.add("dtstart", get_start(item))
-    event.add("dtend", get_end(item))
+
+    if(item["end_time"] != "none"):
+        event.add("summary", item["title"])
+        event.add("dtstart", get_start(item))
+        event.add("dtend", get_end(item))
+    else:
+        event.add("summary", item["title"] + " (due " + item["time"] + ")")
+        event.add("dtstart", get_start(item).date())
+
+
     cal.add_component(event)
 
 with open("calendar.ics", "wb") as f:
