@@ -1,4 +1,5 @@
 import json
+from icalendar import Calendar, Event
 from datetime import datetime
 from pypdf import PdfReader
 from dotenv import load_dotenv
@@ -53,5 +54,18 @@ for value in items:
     else:
         needs_date.append(value)
 
-print(len(confirmed))
-print(len(needs_date))
+def get_start(item):
+    result = item["date"] + " " + item["time"]
+    result = datetime.strptime(result, "%Y-%m-%d %H:%M")
+    return result
+
+cal = Calendar.new()
+
+for item in confirmed:
+    event = Event.new()
+    event.add("summary", item["title"])
+    event.add("dtstart", get_start(item))
+    cal.add_component(event)
+
+with open("calendar.ics", "wb") as f:
+    f.write(cal.to_ical())
