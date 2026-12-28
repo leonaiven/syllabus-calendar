@@ -10,7 +10,7 @@ load_dotenv()
 key = os.getenv("GEMINI_API_KEY")
 client = genai.Client()
 
-if(len(sys.argc) != 3):
+if(len(sys.argv) != 3):
     print("Error wrong usage: python %s file.pdf NAME" %(sys.argv[0]))
     sys.exit(1)
 
@@ -43,6 +43,7 @@ return only the JSON nothing else """
 response = client.interactions.create(model="gemini-3.1-flash-lite", input=prompt + "\n\n" + text)
 
 items = json.loads(response.output_text)
+items.append({"title": "Essay 1", "date": "2026-10-09", "time": "TBA", "end_time": "none"})
 
 def is_valid_date(date_string):
     try:
@@ -84,8 +85,8 @@ for item in confirmed:
         event.add("dtstart", get_start(item))
         event.add("dtend", get_end(item))
     else:
-        event.add("summary", item["title"] + " (due " + item["time"] + ")")
-        event.add("dtstart", get_start(item).date())
+        event.add("summary", course + " " + item["title"] + " (due " + item["time"] + ")")
+        event.add("dtstart", datetime.strptime(item["date"], "%Y-%m-%d").date())
 
 
     cal.add_component(event)
