@@ -20,7 +20,7 @@ else:
     print("No key found")
     sys.exit(1)
 
-client = genai.Client()
+client = genai.Client(http_options={"timeout": 60000})
 
 def extract_text(filename):
     files = PdfReader(filename)
@@ -43,16 +43,15 @@ return only the JSON nothing else """
 
 print("Reading the outline...")
 try:
-    response = client.interactions.create(
+    response = client.models.generate_content(
         model="gemini-3.5-flash",
-        input=prompt + "\n\n" + text,
-        timeout=60,
+        contents=prompt + "\n\n" + text,
     )
 except Exception as error:
     print("The AI request failed:", error)
     sys.exit(1)
 
-items = json.loads(response.output_text)
+items = json.loads(response.text)
 
 def is_valid_date(date_string):
     try:
