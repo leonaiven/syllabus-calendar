@@ -43,7 +43,6 @@ return only the JSON nothing else """
 response = client.interactions.create(model="gemini-3.1-flash-lite", input=prompt + "\n\n" + text)
 
 items = json.loads(response.output_text)
-items.append({"title": "Essay 1", "date": "2026-10-09", "time": "TBA", "end_time": "none"})
 
 def is_valid_date(date_string):
     try:
@@ -76,6 +75,16 @@ def get_start(item):
     return result
 
 cal = Calendar.new()
+
+for number, item in enumerate(confirmed, start=1):
+    print(number, item["date"], item["title"], item["time"], item["end_time"])
+
+rem = input("Numbersto remove (Enter for none): ").split()
+
+approved=[]
+for number, item in enumerate(confirmed, start=1):
+    if(str(number) not in rem):
+        approved.append(item)
 
 for item in confirmed:
     event = Event.new()
