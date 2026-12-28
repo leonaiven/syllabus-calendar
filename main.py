@@ -1,4 +1,5 @@
 import json
+import sys
 from icalendar import Calendar, Event
 from datetime import datetime
 from pypdf import PdfReader
@@ -8,6 +9,10 @@ from google import genai
 load_dotenv()
 key = os.getenv("GEMINI_API_KEY")
 client = genai.Client()
+
+if(len(sys.argc) != 3):
+    print("Error wrong usage: python %s file.pdf NAME" %(sys.argv[0]))
+    sys.exit(1)
 
 if key:
     print("key loaded")
@@ -24,7 +29,8 @@ def extract_text(filename):
     return result
 
 
-text = extract_text("mth108.pdf")
+text = extract_text(sys.argv[1])
+course = sys.argv[2]
 
 prompt = """Gather all important dates. This includes exam dates and due dates for assignments and homework.
 Ignore any repeating items, different items with same due dates are fine.
@@ -74,7 +80,7 @@ for item in confirmed:
     event = Event.new()
 
     if(item["end_time"] != "none"):
-        event.add("summary", item["title"])
+        event.add("summary", course + " " + item["title"])
         event.add("dtstart", get_start(item))
         event.add("dtend", get_end(item))
     else:
