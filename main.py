@@ -8,7 +8,7 @@ import os
 from google import genai
 load_dotenv()
 key = os.getenv("GEMINI_API_KEY")
-client = genai.Client()
+
 
 if(len(sys.argv) != 3):
     print("Error wrong usage: python %s file.pdf NAME" %(sys.argv[0]))
@@ -18,7 +18,9 @@ if key:
     print("key loaded")
 else:
     print("No key found")
+    sys.exit(1)
 
+client = genai.Client()
 
 def extract_text(filename):
     files = PdfReader(filename)
@@ -39,8 +41,16 @@ Format it into a JSON list which each item has a "title", "date" and "time", dat
 For items that do not have finalized dates or times, just have a placeholder "TBA" instead
 return only the JSON nothing else """
 
-
-response = client.interactions.create(model="gemini-3.1-flash-lite", input=prompt + "\n\n" + text)
+print("Reading the outline...")
+try:
+    response = client.interactions.create(
+        model="gemini-3.5-flash",
+        input=prompt + "\n\n" + text,
+        timeout=60,
+    )
+except Exception as error:
+    print("The AI request failed:", error)
+    sys.exit(1)
 
 items = json.loads(response.output_text)
 
@@ -79,14 +89,17 @@ cal = Calendar.new()
 for number, item in enumerate(confirmed, start=1):
     print(number, item["date"], item["title"], item["time"], item["end_time"])
 
-rem = input("Numbersto remove (Enter for none): ").split()
+for item in needs_date:
+    print("No dates yet:", item["title"])
+
+rem = input("Numbers to remove (Enter for none): ").split()
 
 approved=[]
 for number, item in enumerate(confirmed, start=1):
     if(str(number) not in rem):
         approved.append(item)
 
-for item in confirmed:
+for item in approved:
     event = Event.new()
 
     if(item["end_time"] != "none"):
