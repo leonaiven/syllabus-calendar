@@ -39,7 +39,8 @@ Ignore any repeating items, different items with same due dates are fine.
 Use the given year in the outline.
 Format it into a JSON list which each item has a "title", "date" and "time", date as YYYY-MM-DD and time using the 24 hour clock. Use each title AS GIVEN. Never guess a date, so if it's not a full date just use "TBA" also include "end_time" same format as time but if it's not given just put "none"
 For items that do not have finalized dates or times, just have a placeholder "TBA" instead
-return only the JSON nothing else """
+Also include "note": if the date or time is not exact, copy the outline's own words about when it happens, like "Week of March 3, afternoon". Otherwise put "none"
+return only the JSON nothing else"""
 
 print("Reading the outline...")
 try:
@@ -85,15 +86,29 @@ def get_start(item):
 
 cal = Calendar.new()
 
+still_missing = []
+
+for item in needs_date:
+    answer = input(f"{item['title']} ({item['note']}) - date YYYY-MM-DD, or Enter to skip: ")
+    if is_valid_date(answer):
+        item["date"] = answer
+        confirmed.append(item)
+    else:
+        still_missing.append(item)
+
+
 for number, item in enumerate(confirmed, start=1):
     print(number, item["date"], item["title"], item["time"], item["end_time"])
 
-for item in needs_date:
-    print("No dates yet:", item["title"])
+
+for item in still_missing:
+    print("Still no date:", item["title"])
 
 rem = input("Numbers to remove (Enter for none): ").split()
 
+
 approved=[]
+
 for number, item in enumerate(confirmed, start=1):
     if(str(number) not in rem):
         approved.append(item)
@@ -101,14 +116,13 @@ for number, item in enumerate(confirmed, start=1):
 for item in approved:
     event = Event.new()
 
-    if(item["end_time"] != "none"):
+    if item["time"] != "TBA" and item["end_time"] not in ("none", "TBA"):
         event.add("summary", course + " " + item["title"])
         event.add("dtstart", get_start(item))
         event.add("dtend", get_end(item))
     else:
         event.add("summary", course + " " + item["title"] + " (due " + item["time"] + ")")
         event.add("dtstart", datetime.strptime(item["date"], "%Y-%m-%d").date())
-
 
     cal.add_component(event)
 
